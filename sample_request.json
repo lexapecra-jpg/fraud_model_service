@@ -1,0 +1,16 @@
+[
+    {
+        "timestamp": "2025-01-01 12:00:00",
+        "tower_id": "TOWER_001",
+        "feature_1": 0.5,
+        "feature_2": 10,
+        "feature_3": 3.14
+    },
+    {
+        "timestamp": "2025-01-02 08:30:00",
+        "tower_id": "TOWER_002",
+        "feature_1": 0.8,
+        "feature_2": 5,
+        "feature_3": 1.23
+    }
+]

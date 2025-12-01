@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fraud Prediction Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        p.description {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #e9f7ef;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .hint {
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fraud Prediction Demo</h1>
+        <p class="description">
+            Enter sample feature values and submit to get a fraud prediction from the trained Logistic Regression model.
+        </p>
+
+        <form action="/predict_form" method="post">
+            <div>
+                <label for="timestamp">Timestamp</label>
+                <input type="text" id="timestamp" name="timestamp"
+                       placeholder="e.g. 2025-01-01 12:00:00"
+                       value="{{ form_data.timestamp if form_data is defined and form_data.timestamp is defined else '' }}">
+                <div class="hint">This will be parsed then dropped (not used as a feature, but kept for consistency).</div>
+            </div>
+
+            <div>
+                <label for="tower_id">Tower ID</label>
+                <input type="text" id="tower_id" name="tower_id"
+                       placeholder="e.g. TOWER_001"
+                       value="{{ form_data.tower_id if form_data is defined and form_data.tower_id is defined else '' }}">
+                <div class="hint">Raw tower identifier; will be one-hot encoded to match training.</div>
+            </div>
+
+            <div>
+                <label for="feature_1">Feature 1</label>
+                <input type="number" step="any" id="feature_1" name="feature_1"
+                       placeholder="Numeric feature (e.g. 0.5)"
+                       value="{{ form_data.feature_1 if form_data is defined and form_data.feature_1 is defined else '' }}">
+            </div>
+
+            <div>
+                <label for="feature_2">Feature 2</label>
+                <input type="number" step="any" id="feature_2" name="feature_2"
+                       placeholder="Numeric feature (e.g. 10)"
+                       value="{{ form_data.feature_2 if form_data is defined and form_data.feature_2 is defined else '' }}">
+            </div>
+
+            <div>
+                <label for="feature_3">Feature 3</label>
+                <input type="number" step="any" id="feature_3" name="feature_3"
+                       placeholder="Numeric feature (e.g. 3.14)"
+                       value="{{ form_data.feature_3 if form_data is defined and form_data.feature_3 is defined else '' }}">
+            </div>
+
+            <p class="hint">
+                <strong>Note:</strong> These feature names are generic placeholders. Adapt them to match the real
+                column names in your dataset (excluding <code>fraud_flag</code>, <code>timestamp</code> and <code>tower_id</code>).
+            </p>
+
+            <button type="submit">Predict</button>
+        </form>
+
+        {% if prediction is defined %}
+            <div class="result">
+                <h2>Prediction Result</h2>
+                <p><strong>Predicted fraud_flag:</strong> {{ prediction }}</p>
+                {% if fraud_probability is defined and fraud_probability is not none %}
+                    <p><strong>Fraud probability (class 1):</strong> {{ "%.4f"|format(fraud_probability) }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if error is defined %}
+            <div class="error">
+                <h2>Error</h2>
+                <p>{{ error }}</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
